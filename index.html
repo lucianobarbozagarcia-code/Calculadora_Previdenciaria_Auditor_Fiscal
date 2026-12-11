@@ -290,7 +290,7 @@ function cpssRegime(c,s,r){
 /* Valores padrão específicos por ente e regime (sobrepõem a tabela geral) */
 /* Indenização de aposentados por ente (estágio Aposentado, em todas as abas). Sem entrada = zerada. */
 const INDAPO={DF:4500,MS:2000,PE:5700,SC:4000};
-const REGOV={DF:{indeniz:{c:7000,m:7000,i:7000,a:4500}}};
+const REGOV={DF:{indeniz:{c:7000,m:7000,i:7000,a:4500}},RS:{rc:{c:31600,m:31600,i:31600},sp:{c:"",m:"",i:""},indeniz:{c:16450,m:16450,i:16450}}};
 function baseRef(c,s){
   const b=UFREM[c],o=REGOV[c];
   if(!o)return b;
@@ -301,9 +301,9 @@ function baseRef(c,s){
 function remRef(c,s){
   const o=estagio;
   try{
-    if(s!=="a")return remRef0(c,s);
+    if(s!=="a"){const r0=remRef0(c,s);return c==="RS"?Object.assign({},r0,{indeniz:16450}):r0}
     estagio="Final";const fr=remRef0(c,s),sbF=c==="RS"?fr.teto:fr.sb;
-    estagio="Aposentado";return Object.assign({},remRef0(c,s),{sb:sbF});
+    estagio="Aposentado";return Object.assign({},remRef0(c,s),{sb:sbF},c==="RS"?{rc:31600}:{});
   }finally{estagio=o}
 }
 function remRef0(c,s){
