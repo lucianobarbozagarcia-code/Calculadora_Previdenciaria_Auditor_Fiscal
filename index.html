@@ -152,7 +152,7 @@ const COM=[["idade","Idade atual"],["ret","Idade de aposentadoria"],["saldo","Sa
 const REM=[["teto","Teto remuneratório"],["sb","Salário base"],["rc","Rem. adicional com contrib. previd."],["sp","Rem. adicional sem contrib. previd."],["extra","Extra-teto com IR"],["indeniz","Indenizações"]];
 const SCMF=[["scm","Aposentadoria bruta apurada pela média (opcional)"]];
 const PCF=[["pcS","Saldo atual da PrevComple (opcional)"],["pcA","Aporte mensal do participante na PrevComple (em branco = valor apurado)"]];
-const DD={c:{idade:35,ret:70,saldo:1000,aporte:2341.75,alvo:50000},m:{idade:45,ret:68,saldo:300000,aporte:3500,alvo:45000},i:{idade:50,ret:65,saldo:500000,aporte:2000,alvo:45000},a:{idade:70,ret:"",saldo:500,aporte:500,alvo:10000}};
+const DD={c:{idade:35,ret:70,saldo:1000,aporte:3000,alvo:51000},m:{idade:45,ret:68,saldo:300000,aporte:3500,alvo:45000},i:{idade:50,ret:65,saldo:500000,aporte:2000,alvo:45000},a:{idade:70,ret:"",saldo:500,aporte:500,alvo:10000}};
 const LBL={a:{ret:"Expectativa de vida (anos; em branco: 100)",alvo:"Pensão alvo"}};
 const APF=[["idadeC","Idade do cônjuge"],["filhos","Quantidade de filhos menores"]];
 const RD={outras:"",conj:"",teto:46366.19,sb:11596,rc:30119,sp:6000,extra:2324,indeniz:3450,pcS:"",pcA:"",scm:"",idadeC:65,filhos:0};
@@ -312,6 +312,7 @@ function remRef0(c,s){
   const b=baseRef(c,s),ab=estagio==="Final com Abono";
   if(estagio==="Aposentado")return Object.assign({},b,{indeniz:INDAPO[c]!==undefined?INDAPO[c]:""},c==="RS"?{sp:"",extra:""}:{});
   let r=b;
+  if(c==="RS"&&(estagio==="Final"||ab||estagio==="Intermediário"))r=Object.assign({},b,{sb:estagio==="Intermediário"?Math.round((parseFloat(b.sb)+13103)/2*100)/100:13103});
   if((estagio==="Final"||estagio==="Intermediário"||ab)&&c!=="RS"){
     const teto=parseFloat(b.teto)||0,sb=parseFloat(b.sb)||0;
     r=Object.assign({},b,{sb:estagio==="Intermediário"?Math.round((sb+teto)/2*100)/100:teto});
@@ -322,7 +323,7 @@ function remRef0(c,s){
 function estMsgT(c){
   let t="";const tem=ESTG[estagio]&&ESTG[estagio][c];
   if(estagio!=="Inicial"&&!tem){
-    if(estagio==="Final com Abono")t=c==="RS"?"Rio Grande do Sul mantém os dados do estágio Inicial, e a contribuição previdenciária do regime próprio (sem a previdência complementar) é somada ao Extra-teto com IR já existente.":"Remuneração básica igual ao teto remuneratório, e o Extra-teto com IR recebe a contribuição previdenciária do regime próprio (sem a previdência complementar).";else if(estagio==="Final"||estagio==="Intermediário")t=c==="RS"?"Rio Grande do Sul mantém, neste estágio, os mesmos dados do estágio Inicial.":(estagio==="Final"?"Estágio Final: remuneração básica igual ao teto remuneratório.":"Estágio Intermediário: remuneração básica igual à média entre os estágios Inicial e Final.");
+    if(estagio==="Final com Abono")t=c==="RS"?"Rio Grande do Sul: salário base de R$ 13.103 (estágio Final), demais dados do estágio Inicial, e a contribuição previdenciária do regime próprio (sem a previdência complementar) é somada ao Extra-teto com IR já existente.":"Remuneração básica igual ao teto remuneratório, e o Extra-teto com IR recebe a contribuição previdenciária do regime próprio (sem a previdência complementar).";else if(estagio==="Final"||estagio==="Intermediário")t=c==="RS"?(estagio==="Final"?"Rio Grande do Sul: salário base de R$ 13.103 neste estágio; demais dados iguais aos do estágio Inicial.":"Rio Grande do Sul, estágio Intermediário: salário base igual à média entre os estágios Inicial (R$ 11.596) e Final (R$ 13.103); demais dados iguais aos do Inicial."):(estagio==="Final"?"Estágio Final: remuneração básica igual ao teto remuneratório.":"Estágio Intermediário: remuneração básica igual à média entre os estágios Inicial e Final.");
     else if(estagio==="Aposentado")t=(c==="RS"?"Estágio Aposentado: "+(INDAPO[c]!==undefined?"indenização de aposentados aplicada, ":"indenizações ")+"remuneração adicional sem contribuição previdenciária e extra-teto retirados; ":(INDAPO[c]!==undefined?"Estágio Aposentado: indenização de aposentados de "+brl(INDAPO[c])+"; ":"Estágio Aposentado: indenizações retiradas; "))+(estagio==="Aposentado"&&!tem?" (na aba Aposentado, a remuneração básica é a do estágio Final)":"")+"demais valores iguais aos do estágio Inicial (valores específicos ainda não cadastrados para "+UFD[c].n+").";else t="Valores do estágio "+estagio+" ainda não cadastrados para "+UFD[c].n+": exibindo os do estágio Inicial.";
   }
   return t;
